@@ -1,0 +1,55 @@
+# Node dependencies
+node_modules/
+dist/
+build/
+.npm
+.eslintcache
+
+# Python virtual environment & cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+Active_Resources/
+.pytest_cache/
+.mypy_cache/
+
+# Local configuration
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs and databases
+*.log
+.system_generated/
+*.db
+*.sqlite3
+
+# IDEs and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.gemini/
+.tempmediaStorage/
+browser/
+debug_screenshot_*
+final_*.webp
+final_*.png
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.mov
+*.avi
+
+# Markdown files
+*.md
