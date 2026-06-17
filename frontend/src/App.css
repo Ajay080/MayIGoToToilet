@@ -1305,3 +1305,18 @@
   }
 }
 
+/* ─── Animated Route Line Flow ────────────────────────────────── */
+@keyframes route-flow {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.leaflet-route-line-animated {
+  animation: route-flow 1.5s linear infinite !important;
+}
+
+

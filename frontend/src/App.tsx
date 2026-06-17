@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -178,6 +178,33 @@ export default function App() {
     locate();
   };
 
+  const touchStartY = useRef<number>(0);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchEndY = e.changedTouches[0].clientY;
+    const deltaY = touchStartY.current - touchEndY; // Positive = drag up, Negative = drag down
+
+    if (Math.abs(deltaY) < 40) return;
+
+    setSidebarState((prev) => {
+      if (deltaY > 0) {
+        // Swiped up -> Expand
+        if (prev === "collapsed") return "half";
+        if (prev === "half") return "expanded";
+        return "expanded";
+      } else {
+        // Swiped down -> Collapse
+        if (prev === "expanded") return "half";
+        if (prev === "half") return "collapsed";
+        return "collapsed";
+      }
+    });
+  };
+
   // Mobile sheet height cyclist
   const handleDragHandleClick = () => {
     setSidebarState((prev) => {
@@ -203,7 +230,12 @@ export default function App() {
       {/* ── Sidebar ── */}
       <aside className={`sidebar sidebar--${sidebarState}`}>
         {/* Mobile Drag Handle */}
-        <div className="sidebar__drag-handle-wrapper" onClick={handleDragHandleClick}>
+        <div 
+          className="sidebar__drag-handle-wrapper" 
+          onClick={handleDragHandleClick}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <div className="sidebar__drag-handle"></div>
         </div>
 

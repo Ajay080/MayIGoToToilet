@@ -66,10 +66,19 @@ export default function RoutingMachine({
       createMarker: () => null, // Don't create default markers (we have our own)
       lineOptions: {
         styles: [
+          // Casing / Shadow line for premium feel
           {
-            color: mode === "walking" ? "#059669" : mode === "cycling" ? "#D97706" : "#4F46E5", // Green/Amber/Indigo
+            color: mode === "walking" ? "#047857" : mode === "cycling" ? "#B45309" : "#3730A3",
+            weight: 8,
+            opacity: 0.35,
+          },
+          // Foreground flowing dashed route line
+          {
+            color: mode === "walking" ? "#10B981" : mode === "cycling" ? "#F59E0B" : "#6366F1",
             weight: 5,
-            opacity: 0.85,
+            opacity: 0.95,
+            dashArray: "10, 12",
+            className: "leaflet-route-line-animated"
           },
         ],
         extendToWaypoints: true,
