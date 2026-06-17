@@ -74,6 +74,36 @@ def get_nearby_toilets(
             },
         ).fetchall()
 
+        # Auto-seed if 0 results
+        if not results:
+            bbox_str = f"{min_lat},{min_lon},{max_lat},{max_lon}"
+            try:
+                seed_database_from_external_source(db, bbox_str)
+                results = db.execute(
+                    text("""
+                        SELECT
+                            id, external_id, name, lat, lon, tags, wheelchair, fee, opening_hours,
+                            ST_Distance(
+                                geom::geography,
+                                ST_MakePoint(:center_lon, :center_lat)::geography
+                            ) AS distance_meters
+                        FROM toilets
+                        WHERE geom && ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)
+                        ORDER BY distance_meters ASC
+                        LIMIT 100
+                    """),
+                    {
+                        "min_lon": min_lon,
+                        "min_lat": min_lat,
+                        "max_lon": max_lon,
+                        "max_lat": max_lat,
+                        "center_lon": center_lon,
+                        "center_lat": center_lat,
+                    },
+                ).fetchall()
+            except Exception as e:
+                logger.error(f"Auto-seeding bbox failed: {e}")
+
     else:
         if lat is None or lon is None:
             raise HTTPException(status_code=400, detail="Latitude and Longitude are required when bbox is not specified.")
@@ -106,6 +136,38 @@ def get_nearby_toilets(
             """),
             {"point": point_wkt, "radius": radius},
         ).fetchall()
+
+        # Auto-seed if 0 results
+        if not results:
+            delta = radius / 111320.0
+            min_lat = lat - delta
+            min_lon = lon - delta
+            max_lat = lat + delta
+            max_lon = lon + delta
+            bbox_str = f"{min_lat},{min_lon},{max_lat},{max_lon}"
+            try:
+                seed_database_from_external_source(db, bbox_str)
+                results = db.execute(
+                    text("""
+                        SELECT
+                            id, external_id, name, lat, lon, tags, wheelchair, fee, opening_hours,
+                            ST_Distance(
+                                geom::geography,
+                                ST_GeomFromEWKT(:point)::geography
+                    ) AS distance_meters
+                        FROM toilets
+                        WHERE ST_DWithin(
+                            geom::geography,
+                            ST_GeomFromEWKT(:point)::geography,
+                            :radius
+                        )
+                        ORDER BY distance_meters ASC
+                        LIMIT 50
+                    """),
+                    {"point": point_wkt, "radius": radius},
+                ).fetchall()
+            except Exception as e:
+                logger.error(f"Auto-seeding lat/lon failed: {e}")
 
     toilets = [
         ToiletResponse(
