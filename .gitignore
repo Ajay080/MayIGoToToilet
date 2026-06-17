@@ -30,6 +30,7 @@ Active_Resources/
 .system_generated/
 *.db
 *.sqlite3
+*.sql
 
 # IDEs and OS files
 .vscode/

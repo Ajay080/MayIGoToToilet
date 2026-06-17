@@ -44,6 +44,7 @@ def fetch_toilets_from_external_source(bbox_str: str) -> list[dict]:
         response = requests.post(
             settings.MAP_DATA_API_URL,
             data={"data": query},
+            headers={"User-Agent": "ToiletNearMeApp/1.0 (contact: admin@toiletmap.app)"},
             timeout=65,
         )
         response.raise_for_status()
